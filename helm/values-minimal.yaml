@@ -27,6 +27,14 @@ config:
   QB_DATA_DIR: "/data"
   QB_OIDC_AUTHORITY: "https://auth.ovea.pro/application/o/questionbank/"
   QB_OIDC_AUDIENCE: "questionbank"
+  # Who may use the API besides holding a valid token (packages/server/src/auth/allow-list.ts).
+  # oliver and akadmin are the owner's Authentik users; OliverVea is the owner's GitHub login for
+  # the move to central Dex. At that move drop oliver and akadmin in the same change as
+  # QB_OIDC_AUTHORITY: users match the login, and on Dex with GitHub anyone can hold those names.
+  QB_AUTH_ALLOW_USERS: "oliver,akadmin,OliverVea"
+  # The owner's Authentik user oliver by its sub too (sub mode hashed_user_id), in case a token
+  # carries no preferred_username. Drop it at the move to Dex.
+  QB_AUTH_ALLOW_SUBJECTS: "384b4957d7ac5d9f3ba6b99c3799b09916c43e241b6cd19ca49daa6ba9f256fe"
   # In-cluster figure-service (the deploy-figures-prod step, beside deploy-prod).
   FIGURE_SERVICE_URL: "http://questionbank-figures.apps.svc.cluster.local"
 

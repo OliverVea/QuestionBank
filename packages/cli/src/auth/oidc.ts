@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { createServer } from 'node:http';
+import { createServer, type Server } from 'node:http';
 import { setTimeout as delay } from 'node:timers/promises';
 import type { EnvName, OidcDiscovery } from '@qb/auth-config';
 import { authConfig, type CliAuthConfig } from './config.js';
@@ -90,9 +90,34 @@ interface PkcePair {
 }
 
 /**
- * Run the loopback half of auth-code + PKCE. Binds a free loopback port (listen on 0 — no fixed
- * port to collide with), opens the browser, and resolves with the code plus the redirect_uri that
- * was actually used (the token exchange must echo it back).
+ * The loopback redirects the browser flow uses, the first one free. Fixed ports, because Dex
+ * matches redirect URIs exactly (no regex): they are central Dex's shared `olve-cli` client's
+ * (`http://127.0.0.1:48690-48694/callback`). Authentik's `questionbank` regex allows them too.
+ */
+export const LOOPBACK_PORTS = [48690, 48691, 48692, 48693, 48694] as const;
+
+/** Listen on the first free port of LOOPBACK_PORTS; resolves with the port. */
+export async function listenOnLoopback(server: Server): Promise<number> {
+  for (const port of LOOPBACK_PORTS) {
+    const ok = await new Promise<boolean>((resolve) => {
+      const onError = (): void => resolve(false);
+      server.once('error', onError);
+      server.listen(port, '127.0.0.1', () => {
+        server.removeListener('error', onError);
+        resolve(true);
+      });
+    });
+    if (ok) return port;
+  }
+  throw new Error(
+    `could not listen on any of the loopback ports ${LOOPBACK_PORTS.join(', ')}; log in without --browser (device flow)`,
+  );
+}
+
+/**
+ * Run the loopback half of auth-code + PKCE. Binds the first free fixed loopback port, opens the
+ * browser, and resolves with the code plus the redirect_uri that was actually used (the token
+ * exchange must echo it back).
  */
 function runLoopback(
   authorizationEndpoint: string,
@@ -127,10 +152,8 @@ function runLoopback(
       finish(resultPage('Login complete — you can close this tab and return to the terminal.'));
       resolve({ code, redirectUri });
     });
-    server.on('error', reject);
-    server.listen(0, '127.0.0.1', () => {
-      const address = server.address();
-      const port = typeof address === 'object' && address ? address.port : 0;
+    listenOnLoopback(server).then((port) => {
+      server.on('error', reject);
       redirectUri = `http://127.0.0.1:${port}/callback`;
       const authorizeUrl = buildAuthorizeUrl(authorizationEndpoint, {
         clientId: cfg.clientId,
@@ -143,7 +166,7 @@ function runLoopback(
       process.stderr.write(`  ${authorizeUrl}\n\n`);
       openBrowser(authorizeUrl);
       process.stderr.write('Waiting for the authentication redirect…\n');
-    });
+    }, reject);
   });
 }
 

@@ -22,6 +22,17 @@ config:
   QB_DATA_DIR: "/data"
   QB_OIDC_AUTHORITY: "https://auth-beta.ovea.pro/application/o/questionbank/"
   QB_OIDC_AUDIENCE: "questionbank"
+  # Who may use the API besides holding a valid token (packages/server/src/auth/allow-list.ts).
+  # oliver and akadmin are the owner's Authentik users; OliverVea is the owner's GitHub login for
+  # the move to central Dex. At that move drop oliver and akadmin in the same change as
+  # QB_OIDC_AUTHORITY: users match the login, and on Dex with GitHub anyone can hold those names.
+  QB_AUTH_ALLOW_USERS: "oliver,akadmin,OliverVea"
+  # The after-beta smoke client: its token carries no login, only sub. On Authentik that is the
+  # hashed id of the service account ak-questionbank-smoke-client_credentials (beta's Authentik,
+  # sub mode hashed_user_id); on Dex it is the client id, questionbank-smoke.
+  # The owner's Authentik user oliver by its sub too, after the smoke client (sub mode hashed_user_id), in case a token
+  # carries no preferred_username. Drop it at the move to Dex.
+  QB_AUTH_ALLOW_SUBJECTS: "5295d533cb80482627e140c2463176c03616eb07f36a74f961c8a369de9d275f,questionbank-smoke,2ff010f66a9a21258b0609c20981b13bba4f27bfbda98e64f43bb8218cec2596"
   # In-cluster figure-service (deployed to apps-beta first within the deploy-beta step).
   FIGURE_SERVICE_URL: "http://questionbank-figures.apps-beta.svc.cluster.local"
 

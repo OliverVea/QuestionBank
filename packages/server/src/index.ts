@@ -71,7 +71,7 @@ export function createApp(
     });
   });
 
-  // Every /api route below requires a valid Authentik-issued bearer token.
+  // Every /api route below requires a valid bearer token from central Dex.
   app.use('/api', requireAuth(verify));
 
   app.use('/api/books', booksRouter(store));

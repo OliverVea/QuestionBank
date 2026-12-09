@@ -110,7 +110,7 @@ export default pipeline({
   .stage([source, from => ({ repo: from.input.repo, sha: from.input.sha })])
   .stage(build, buildFigures, test, betaSecrets)
   .stage(deployFiguresBeta, deployBeta)
-  .stage([betaTest, from => ({ source: from.source, release: from["deploy-beta"] })])
+  .stage([betaTest, from => ({ release: from["deploy-beta"] })])
   .when({ deployTo: "prod" }, p => p
     .stage(prodSecrets)
     .stage(deployFiguresProd, deployProd)

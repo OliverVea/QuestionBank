@@ -9,7 +9,7 @@ const USAGE = `qb — QuestionBank CLI
 Usage:
   qb login [--env prod|beta] [--browser]
                                Log in (device flow by default; --browser uses a
-                               loopback redirect). Opens/points you at Authentik.
+                               loopback redirect). Opens/points you at central Dex.
   qb books                     List your books
   qb logout                    Forget the cached token
   qb help                      Show this help

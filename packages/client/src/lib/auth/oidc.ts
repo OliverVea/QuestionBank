@@ -46,7 +46,7 @@ function storeFromResponse(json: TokenResponse): TokenSet {
   return tokens;
 }
 
-/** Begin auth-code + PKCE: persist the flow, then redirect to Authentik. */
+/** Begin auth-code + PKCE: persist the flow, then redirect to central Dex. */
 export async function login(returnTo: string = window.location.href): Promise<void> {
   const cfg = authConfig();
   const doc = await discover(cfg.authority);
@@ -92,7 +92,7 @@ export async function exchangeCode(authority: string, p: ExchangeParams): Promis
 }
 
 /**
- * Handle the redirect back from Authentik: validate state, exchange the code, then return the
+ * Handle the redirect back from Dex: validate state, exchange the code, then return the
  * location to resume. Throws on state mismatch or a missing flow.
  */
 export async function handleCallback(): Promise<string> {
@@ -147,7 +147,7 @@ export async function getAccessToken(
   return refresh(authority, clientId);
 }
 
-/** Clear local tokens and redirect to Authentik's end-session endpoint if present. */
+/** Clear local tokens and redirect to the end-session endpoint if there is one (Dex has none). */
 export async function logout(): Promise<void> {
   const cfg = authConfig();
   clearTokens();

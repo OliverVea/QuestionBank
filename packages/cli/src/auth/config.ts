@@ -1,4 +1,4 @@
-import { AUTHORITIES, CLIENT_ID, SCOPES, type EnvName } from '@qb/auth-config';
+import { AUTHORITIES, CLI_CLIENT_ID, CLI_SCOPES, type EnvName } from '@qb/auth-config';
 
 /**
  * API base per env. prod has a public ingress; beta is ClusterIP-only and must be reached
@@ -22,9 +22,9 @@ export function authConfig(env: EnvName = 'prod'): CliAuthConfig {
   return {
     env,
     authority: AUTHORITIES[env],
-    clientId: CLIENT_ID,
-    // offline_access so the CLI is issued a refresh token (long-lived sessions); the SPA keeps SCOPES.
-    scopes: `${SCOPES} offline_access`,
+    clientId: CLI_CLIENT_ID,
+    // offline_access so the CLI is issued a refresh token (long-lived sessions).
+    scopes: CLI_SCOPES,
     apiBase: API_BASES[env],
   };
 }

@@ -92,7 +92,7 @@ interface PkcePair {
 /**
  * The loopback redirects the browser flow uses, the first one free. Fixed ports, because Dex
  * matches redirect URIs exactly (no regex): they are central Dex's shared `olve-cli` client's
- * (`http://127.0.0.1:48690-48694/callback`). Authentik's `questionbank` regex allows them too.
+ * (`http://127.0.0.1:48690-48694/callback`).
  */
 export const LOOPBACK_PORTS = [48690, 48691, 48692, 48693, 48694] as const;
 

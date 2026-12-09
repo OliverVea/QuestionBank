@@ -4,7 +4,7 @@
  * Config + types only — no runtime behaviour beyond URL composition.
  */
 
-/** The OAuth2 client id of QuestionBank's SPA in central Dex (Olve.Authentik `dex/values-*.yaml`). */
+/** The OAuth2 client id of QuestionBank's SPA in central Dex (Olve.Auth `dex/values-*.yaml`). */
 export const CLIENT_ID = 'questionbank' as const;
 
 /** The token `aud` the API validates: the SPA's tokens carry its client id, the CLI's ask for it. */

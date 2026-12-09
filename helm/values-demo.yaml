@@ -29,7 +29,6 @@ config:
   PORT: "3001"
   QB_DATA_DIR: "/data"
   QB_DEMO: "1"
-  QB_CUSTOMER_HEADER: ""
   QB_ALLOW_DEFAULT_CUSTOMER: ""
   FIGURE_SERVICE_URL: ""
 

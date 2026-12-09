@@ -22,8 +22,8 @@ ingress:
   tls:
     enabled: false
     secretName: ""
-  # Authentik forwardAuth; switch to infra-beta-authentik-forward-auth for beta.
-  forwardAuthMiddleware: "infra-authentik-forward-auth@kubernetescrd"
+  # Traefik middlewares for the Ingress (router.middlewares annotation); empty = none.
+  forwardAuthMiddleware: ""
   annotations:
     external-dns.alpha.kubernetes.io/cloudflare-proxied: "true"
 
@@ -58,9 +58,7 @@ config:
   NODE_ENV: "production"
   PORT: "3001"
   QB_DATA_DIR: "/data"
-  # Authentik forwardAuth sets X-authentik-uid as the stable per-user identifier.
-  QB_CUSTOMER_HEADER: "X-authentik-uid"
-  # Multi-tenant by Authentik UID; never fall back to a shared default customer.
+  # Never fall back to a shared default customer.
   QB_ALLOW_DEFAULT_CUSTOMER: "0"
   # In-cluster figure-service Service DNS.
   FIGURE_SERVICE_URL: "http://questionbank-figures.apps.svc.cluster.local"

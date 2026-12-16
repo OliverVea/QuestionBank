@@ -27,7 +27,6 @@ const deployFiguresBeta = steps.helmDeployOverSsh({
   name: "deploy-figures-beta",
   description: "Deploys the figure service to apps-beta with Helm and checks its health.",
   ...figuresTo("apps-beta"),
-  env: "beta",
 });
 
 const deployBeta = steps.helmDeployOverSsh({
@@ -42,14 +41,12 @@ const deployBeta = steps.helmDeployOverSsh({
   values: ["values-beta.yaml"],
   healthUrl: "http://questionbank.apps-beta.svc.cluster.local/api/health",
   timeoutSeconds: 900,
-  env: "beta",
 });
 
 const deployFiguresProd = steps.helmDeployOverSsh({
   name: "deploy-figures-prod",
   description: "Deploys the figure service to apps with Helm and checks its health.",
   ...figuresTo("apps"),
-  env: "prod",
 });
 
 const deployProd = steps.helmDeployOverSsh({
@@ -64,7 +61,6 @@ const deployProd = steps.helmDeployOverSsh({
   values: ["values-minimal.yaml"],
   healthUrl: "http://questionbank.apps.svc.cluster.local/api/health",
   timeoutSeconds: 900,
-  env: "prod",
 });
 
 const deployDemo = steps.helmDeployOverSsh({
@@ -79,7 +75,6 @@ const deployDemo = steps.helmDeployOverSsh({
   values: ["values-demo.yaml"],
   healthUrl: "http://questionbank-demo.apps.svc.cluster.local/api/health",
   timeoutSeconds: 900,
-  env: "demo",
 });
 
 export default pipeline({

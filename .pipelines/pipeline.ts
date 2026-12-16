@@ -1,29 +1,14 @@
 // Every push goes beta, then prod and the public demo.
 import { pipeline, steps } from "@olivervea/pipelines";
 import * as M from "./models";
-import { HOST, HOST_KEY, REGISTRY_MAP, SSH_PRIVATE_KEY } from "./shared";
+import { HOST, HOST_KEY, SSH_PRIVATE_KEY } from "./shared";
 import { betaSecrets } from "./steps/beta-secrets";
 import { betaTest } from "./steps/beta-test";
 import { demoTest } from "./steps/demo-test";
 import { prodSecrets } from "./steps/prod-secrets";
 import { prodTest } from "./steps/prod-test";
-import { build, source } from "./steps/source";
+import { build, buildFigures, source } from "./steps/source";
 import { test } from "./steps/test";
-
-// The figure image is ~3.5 GB: too big to travel as a tarball, so it goes through the registry,
-// and is rebuilt only when services/figure-service changes.
-const buildFigures = steps.imageBuild({
-  name: "build-figures",
-  description: "Builds the figure service image with kaniko and pushes it to registry.ovea.pro, unless an image of this exact services/figure-service is already there.",
-  repository: "registry.ovea.pro/questionbank/figure-service",
-  context: "services/figure-service",
-  push: true,
-  contentTag: true,
-  // Installing torch and baking the model weights can go quiet for minutes.
-  stallTimeoutSeconds: 1200,
-  registryMap: REGISTRY_MAP,
-  timeoutSeconds: 3600,
-});
 
 const figuresTo = (namespace: string) => ({
   host: HOST,

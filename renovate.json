@@ -1,0 +1,43 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Dependency updates for QuestionBank, adapted from the olve-api template default (OliverVea/Olve.Template.Api renovate.json). Renovate (self-hosted, nightly) opens a pull request per dependency, as AGENTS.md asks (one upgrade each, easy to bisect and revert); once its 3-day minimum release age has passed and every check is green (olve/ci from .pipelines/ci.ts: the image build, typecheck and tests), Renovate merges it itself on a later run, majors included. A pull request with a red check stays open as a blocker to fix.",
+  "extends": [
+    "config:recommended"
+  ],
+  "minimumReleaseAge": "3 days",
+  "internalChecksFilter": "strict",
+  "automerge": true,
+  "automergeType": "pr",
+  "platformAutomerge": false,
+  "automergeStrategy": "squash",
+  "helm-values": {
+    "managerFilePatterns": [
+      "/(^|/)values-[^/]+\\.ya?ml$/"
+    ]
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Image strings in the pipeline's TypeScript: any quoted image whose tag starts with a version number with a dot (so 'node:fs' or 'host:8080' don't match), and a step's `image:` with a major-only tag such as node:22.",
+      "managerFilePatterns": [
+        "/(^|/)\\.pipelines/.+\\.ts$/"
+      ],
+      "matchStrings": [
+        "['\"](?<depName>(?:[a-z0-9][a-z0-9.-]*(?::[0-9]+)?/)?[a-z0-9][a-z0-9._-]*(?:/[a-z0-9][a-z0-9._-]*)*):(?<currentValue>v?[0-9]+\\.[A-Za-z0-9._-]*)(?:@(?<currentDigest>sha256:[a-f0-9]{64}))?['\"]",
+        "\\bimage:\\s*['\"](?<depName>(?:[a-z0-9][a-z0-9.-]*(?::[0-9]+)?/)?[a-z0-9][a-z0-9._-]*(?:/[a-z0-9][a-z0-9._-]*)*):(?<currentValue>[0-9]+(?:-[A-Za-z0-9._-]+)?)(?:@(?<currentDigest>sha256:[a-f0-9]{64}))?['\"]"
+      ],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "docker"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Not an update Renovate can look up: images by latest (our own, such as the charts' images), by no tag, or by a content hash or commit.",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchCurrentValue": "/^(latest|src-[0-9a-f]+|[0-9a-f]{7,64})?$/",
+      "enabled": false
+    }
+  ]
+}

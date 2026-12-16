@@ -1,7 +1,7 @@
 import { sshSession, type Ctx, type SshSession } from "@olivervea/pipelines";
-import { HOST } from "../shared";
+import { HOST, HOST_KEY } from "../shared";
 
-export const connect = (ctx: Ctx, privateKey: string) => sshSession(ctx, { host: HOST, key: privateKey });
+export const connect = (ctx: Ctx, privateKey: string) => sshSession(ctx, { host: HOST, key: privateKey, hostKey: HOST_KEY });
 
 /** Writes one key of a Secret from an env var, passed on stdin so the value never reaches a command line. */
 export function applySecret(ctx: Ctx, ssh: SshSession, namespace: string, name: string, key: string, envVar: string) {

@@ -1,7 +1,7 @@
 // Every push goes beta, then prod and the public demo.
 import { pipeline, steps } from "@olivervea/pipelines";
 import * as M from "./models";
-import { GITHUB_TOKEN, HOST, REGISTRY_MAP, SSH_PRIVATE_KEY } from "./shared";
+import { GITHUB_TOKEN, HOST, HOST_KEY, REGISTRY_MAP, SSH_PRIVATE_KEY } from "./shared";
 import { betaSecrets } from "./steps/beta-secrets";
 import { betaTest } from "./steps/beta-test";
 import { demoTest } from "./steps/demo-test";
@@ -40,6 +40,7 @@ const buildFigures = steps.imageBuild({
 
 const figuresTo = (namespace: string) => ({
   host: HOST,
+  hostKey: HOST_KEY,
   sshKey: SSH_PRIVATE_KEY,
   release: "questionbank-figures",
   namespace,
@@ -54,12 +55,14 @@ const deployFiguresBeta = steps.helmDeployOverSsh({
   name: "deploy-figures-beta",
   description: "Deploys the figure service to apps-beta with Helm and checks its health.",
   ...figuresTo("apps-beta"),
+  env: "beta",
 });
 
 const deployBeta = steps.helmDeployOverSsh({
   name: "deploy-beta",
   description: "Deploys the app image to apps-beta with Helm and checks its health.",
   host: HOST,
+  hostKey: HOST_KEY,
   sshKey: SSH_PRIVATE_KEY,
   release: "questionbank",
   namespace: "apps-beta",
@@ -67,18 +70,21 @@ const deployBeta = steps.helmDeployOverSsh({
   values: ["values-beta.yaml"],
   healthUrl: "http://questionbank.apps-beta.svc.cluster.local/api/health",
   timeoutSeconds: 900,
+  env: "beta",
 });
 
 const deployFiguresProd = steps.helmDeployOverSsh({
   name: "deploy-figures-prod",
   description: "Deploys the figure service to apps with Helm and checks its health.",
   ...figuresTo("apps"),
+  env: "prod",
 });
 
 const deployProd = steps.helmDeployOverSsh({
   name: "deploy-prod",
   description: "Deploys the app image to apps with Helm and checks its health.",
   host: HOST,
+  hostKey: HOST_KEY,
   sshKey: SSH_PRIVATE_KEY,
   release: "questionbank",
   namespace: "apps",
@@ -86,12 +92,14 @@ const deployProd = steps.helmDeployOverSsh({
   values: ["values-minimal.yaml"],
   healthUrl: "http://questionbank.apps.svc.cluster.local/api/health",
   timeoutSeconds: 900,
+  env: "prod",
 });
 
 const deployDemo = steps.helmDeployOverSsh({
   name: "deploy-demo",
   description: "Deploys the same image as the public demo (questionbank-demo in apps, QB_DEMO=1, no secrets).",
   host: HOST,
+  hostKey: HOST_KEY,
   sshKey: SSH_PRIVATE_KEY,
   release: "questionbank-demo",
   namespace: "apps",
@@ -99,6 +107,7 @@ const deployDemo = steps.helmDeployOverSsh({
   values: ["values-demo.yaml"],
   healthUrl: "http://questionbank-demo.apps.svc.cluster.local/api/health",
   timeoutSeconds: 900,
+  env: "demo",
 });
 
 export default pipeline({
@@ -107,12 +116,12 @@ export default pipeline({
   input: M.DeployRequest,
 })
   .onPush(e => ({ repo: e.repository.full_name, sha: e.after, deployTo: "prod" }))
-  .stage([source, from => ({ repo: from.input.repo, sha: from.input.sha })])
-  .stage(build, buildFigures, test, betaSecrets)
-  .stage(deployFiguresBeta, deployBeta)
-  .stage([betaTest, from => ({ release: from["deploy-beta"] })])
+  .stage({ systemName: 'source', displayName: 'Source' }, [source, from => ({ repo: from.input.repo, sha: from.input.sha })])
+  .stage({ systemName: 'build', displayName: 'Build and test' }, build, buildFigures, test, betaSecrets)
+  .stage({ systemName: 'beta', displayName: 'Beta' }, deployFiguresBeta, deployBeta)
+  .stage({ systemName: 'beta-test', displayName: 'Beta tests' }, [betaTest, from => ({ release: from["deploy-beta"] })])
   .when({ deployTo: "prod" }, p => p
-    .stage(prodSecrets)
-    .stage(deployFiguresProd, deployProd)
-    .stage([prodTest, from => ({ release: from["deploy-prod"] })], deployDemo)
-    .stage([demoTest, from => ({ release: from["deploy-demo"] })]));
+    .stage({ systemName: 'prod-secrets', displayName: 'Prod secrets' }, prodSecrets)
+    .stage({ systemName: 'prod', displayName: 'Production' }, deployFiguresProd, deployProd)
+    .stage({ systemName: 'demo', displayName: 'Prod tests and demo' }, [prodTest, from => ({ release: from["deploy-prod"] })], deployDemo)
+    .stage({ systemName: 'demo-test', displayName: 'Demo tests' }, [demoTest, from => ({ release: from["deploy-demo"] })]));

@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Dependency updates for QuestionBank, adapted from the olve-api template default (OliverVea/Olve.Template.Api renovate.json). Renovate (self-hosted, nightly) opens a pull request per dependency, as AGENTS.md asks (one upgrade each, easy to bisect and revert); once its 3-day minimum release age has passed and every check is green (olve/ci from .pipelines/ci.ts: the image build, typecheck and tests), Renovate merges it itself on a later run, majors included. A pull request with a red check stays open as a blocker to fix.",
+  "description": "Dependency updates for QuestionBank, adapted from the olve-api template default (OliverVea/Olve.Template.Api renovate.json). Renovate (self-hosted, nightly) opens a pull request per dependency, as AGENTS.md asks (one upgrade each, easy to bisect and revert); once its 3-day minimum release age has passed and every check is green (olve/ci from .pipelines/ci.ts: the image build, typecheck and tests), Renovate labels it olve-queue on a later run, majors included, and Olve.Pipelines' merge queue tests it on the latest main and merges it. A pull request with a red check stays open as a blocker to fix.",
   "extends": [
     "config:recommended"
   ],
@@ -8,9 +8,8 @@
   "prHourlyLimit": 0,
   "internalChecksFilter": "strict",
   "automerge": true,
-  "automergeType": "pr",
-  "platformAutomerge": false,
-  "automergeStrategy": "squash",
+  "automergeType": "label",
+  "automergeLabel": "olve-queue",
   "helm-values": {
     "managerFilePatterns": [
       "/(^|/)values-[^/]+\\.ya?ml$/"

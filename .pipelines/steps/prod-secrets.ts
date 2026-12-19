@@ -5,7 +5,7 @@ import { applySecret, connect } from "../lib/ssh";
 export const prodSecrets = implement(step({
   name: "prod-secrets",
   description: "Writes the figure service key into figure-service-auth and the Anthropic key into questionbank-secrets in apps.",
-  image: "alpine:3.22",
+  image: "alpine:3.25",
   secrets: [SSH_PRIVATE_KEY, FIGURE_SERVICE_API_KEY, ANTHROPIC_API_KEY],
   timeoutSeconds: 300,
 }), async (_input, ctx) => {

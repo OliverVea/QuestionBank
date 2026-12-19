@@ -6,7 +6,7 @@ import { check, checkSpa, health, serviceUrl } from "../lib/checks";
 export const betaTest = implement(step({
   name: "beta-test",
   description: "Read-only smoke test of beta: health, that the API needs a token, and the SPA.",
-  image: "alpine:3.22",
+  image: "alpine:3.25",
   input: { release: HelmRelease },
   timeoutSeconds: 180,
 }), async ({ release }, ctx) => {

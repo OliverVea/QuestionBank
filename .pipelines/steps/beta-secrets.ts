@@ -6,7 +6,7 @@ import { applySecret, connect } from "../lib/ssh";
 export const betaSecrets = implement(step({
   name: "beta-secrets",
   description: "Writes the figure service key into the figure-service-auth Secret in apps-beta.",
-  image: "alpine:3.22",
+  image: "alpine:3.25",
   secrets: [SSH_PRIVATE_KEY, FIGURE_SERVICE_API_KEY],
   timeoutSeconds: 300,
 }), async (_input, ctx) => {

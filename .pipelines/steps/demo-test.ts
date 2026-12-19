@@ -9,7 +9,7 @@ const CREDENTIALS = ["ANTHROPIC_API_KEY", "FIGURE_SERVICE_API_KEY"];
 export const demoTest = implement(step({
   name: "demo-test",
   description: "Read-only check of the demo: it runs in demo mode, serves the SPA, and its pod has no credentials in its environment.",
-  image: "alpine:3.22",
+  image: "alpine:3.25",
   input: { release: HelmRelease },
   secrets: [SSH_PRIVATE_KEY],
   timeoutSeconds: 300,

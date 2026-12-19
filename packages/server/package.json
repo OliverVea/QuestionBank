@@ -10,7 +10,7 @@
     "start": "node --env-file-if-exists=../../.env dist/index.js"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.102.0",
+    "@anthropic-ai/sdk": "^0.137.0",
     "@qb/auth-config": "*",
     "express": "^5.2.1",
     "jose": "^6.2.3",

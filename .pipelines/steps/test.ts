@@ -3,7 +3,7 @@ import { implement, step, Source } from "@olivervea/pipelines";
 export const test = implement(step({
   name: "test",
   description: "Runs `npm ci`, `npm run typecheck` and `npm test` (server and client suites, offline).",
-  image: "node:22",
+  image: "node:26",
   input: { source: Source },
   timeoutSeconds: 1200,
 }), async ({ source }, ctx) => {

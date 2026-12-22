@@ -5,7 +5,7 @@
     "": {
       "name": "questionbank-pipeline",
       "dependencies": {
-        "@olivervea/pipelines": "2.0.0-beta.72",
+        "@olivervea/pipelines": "2.0.0-beta.73",
       },
       "devDependencies": {
         "@types/bun": "1.5.0",
@@ -14,7 +14,7 @@
     },
   },
   "packages": {
-    "@olivervea/pipelines": ["@olivervea/pipelines@2.0.0-beta.72", "", { "dependencies": { "zod": "4.6.7" }, "bin": { "olve-dev": "src/dev/cli.ts", "olve-build": "src/build/cli.ts" } }, "sha512-vzg4UKXA1/OKc50J+f5rE+SYp60KIRx1tj9vK47KbbZRRrY4gXANJjIjNxZAY0Dx8jwscJrize+ezPUAZq9RfA=="],
+    "@olivervea/pipelines": ["@olivervea/pipelines@2.0.0-beta.73", "", { "dependencies": { "zod": "4.6.7" }, "bin": { "olve-dev": "src/dev/cli.ts", "olve-build": "src/build/cli.ts" } }, "sha512-HG/MDNmA7OKhV7ljFokOIWzVWVka7BaTYXV/N2V2oUUkSUw7yCUYACUDYUFHgw/4gSa0D+ddstpbd080mB5ijA=="],
 
     "@types/bun": ["@types/bun@1.5.0", "", { "dependencies": { "bun-types": "1.5.0" } }, "sha512-0M9ZFP/obsQnRCvch2JAtu4i4NOCs3Joij6C/vIeAnAql2Af90NZbgrFIOY/5KCZPQ0ModYyEfF6iCD95zsawQ=="],
 

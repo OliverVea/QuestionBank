@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Dependency updates for QuestionBank, adapted from the olve-api template default (OliverVea/Olve.Template.Api renovate.json). Renovate (self-hosted, hourly) opens pull requests only on Mondays and Thursdays, 00:00-03:59 UTC (security updates at any time), one per dependency, as AGENTS.md asks (one upgrade each, easy to bisect and revert); once its 3-day minimum release age has passed and every check is green (olve/ci from .pipelines/ci.ts: the image build, typecheck and tests), Renovate labels it olve-queue on any later run, whatever the day, majors included, and Olve.Pipelines' merge queue tests it on the latest main and merges it. A pull request with a red check stays open as a blocker to fix.",
+  "description": "Dependency updates for QuestionBank, adapted from the olve-api template default (OliverVea/Olve.Template.Api renovate.json). Renovate (self-hosted, hourly) opens pull requests only on Mondays and Thursdays, 00:00-03:59 UTC (security updates at any time): one for all minor and patch bumps and one per major; once its 3-day minimum release age has passed and every check is green (olve/ci from .pipelines/ci.ts: the image build, typecheck and tests), Renovate labels it olve-queue on any later run, whatever the day, majors included, and Olve.Pipelines' merge queue tests it on the latest main and merges it. A pull request with a red check stays open as a blocker to fix.",
   "extends": [
     "config:recommended"
   ],
@@ -36,6 +36,17 @@
     }
   ],
   "packageRules": [
+    {
+      "description": "One pull request for all minor and patch bumps. Majors keep their own pull request.",
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "pin",
+        "digest"
+      ],
+      "groupName": "all non-major dependencies",
+      "groupSlug": "all-minor-patch"
+    },
     {
       "description": "Not an update Renovate can look up: images by latest (our own, such as the charts' images), by no tag, or by a content hash or commit.",
       "matchDatasources": [

@@ -1,4 +1,4 @@
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 # OpenCV needs libglib2.0-0 AND libGL.so.1 (libgl1): doclayout-yolo pulls the FULL
 # opencv-python transitively (not just the headless one pinned in pyproject), and full
